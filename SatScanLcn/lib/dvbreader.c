@@ -1,3 +1,9 @@
+/*
+ * Not used by oe-alliance builds: they use the shared dvbreader built from
+ * AutoBouquetsMaker/lib/dvbreader.c by the dvbreader recipe. This copy is
+ * only built by the autotools build, and will be removed when that goes.
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <fcntl.h>
