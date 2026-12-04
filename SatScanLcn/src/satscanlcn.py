@@ -33,7 +33,10 @@ from time import time, sleep
 import datetime
 import re
 
-from . import dvbreader
+try:
+	import dvbreader  # shared reader in /usr/lib/enigma2/python
+except ImportError:
+	from . import dvbreader  # old location if using the old .bb
 
 
 def getConfiguredSats():

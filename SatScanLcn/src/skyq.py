@@ -1,6 +1,9 @@
 # Sky Deutschland (19.2E). The logical channel numbers are not in a BAT or NIT. They are in a carousel (PID 0x08AE, table 0x9E) that holds an
 # NDS-ARCHIVE of per bouquet text files, each line: "<lcn>=<channel id>=dvb://<onid hex>.<tsid hex>.<sid hex>;...". Takes the place of "read BAT".
-from . import dvbreader
+try:
+	import dvbreader  # shared reader in /usr/lib/enigma2/python
+except ImportError:
+	from . import dvbreader  # old location if using the old .bb
 import datetime
 import re
 import struct
