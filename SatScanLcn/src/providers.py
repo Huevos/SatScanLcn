@@ -721,7 +721,7 @@ PROVIDERS = {
 			"pid": 0x08ae,
 			"table_id": 0x9e,
 			"variable_id": 0x0055,
-			"bouquet_file": "Q-skyHDTVchannels-4.txt",
+			"bouquet_files": ("QskyHDTVchannels-4.txt", "Q-skyHDTVchannels-4.txt", "Neu_Q-skyHDTVchannels-4.txt"),
 			"overrides": {(0x85, 0x0b, 0x8e): 100, (0x85, 0x0b, 0x71): 122},  # (onid, tsid, sid): lcn. Broadcast but not in the carousel (Sky Showcase HD, HISTORY Channel HD). Remove when Sky lists them.
 		},
 		"sections": {

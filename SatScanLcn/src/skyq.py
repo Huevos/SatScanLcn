@@ -33,8 +33,13 @@ def archive(data, magic, base):
 	return files
 
 
-def extract(blob, filename):
-	"""The bouquet text file inside the carousel archive. Raises KeyError, listing what is there, if it is not found."""
+def shape(name):
+	return re.findall(r"[a-zA-Z]+|\d+", name)
+
+
+def extract(blob, filenames):
+	"""The bouquet text file inside the carousel archive: the first of filenames that is there, or else the only file that differs from one of them in
+	punctuation alone. Raises KeyError, listing what is there, if it is not found."""
 	magics = [m.start() for m in re.finditer(MAGIC, blob)]
 	if len(magics) < 2:
 		raise RuntimeError("Malformed NDS-ARCHIVE: expected at least 2 magics, got %d" % len(magics))
@@ -44,11 +49,17 @@ def extract(blob, filename):
 	magic = nested.find(MAGIC)
 	if magic < 0:
 		raise RuntimeError("Nested NDS-ARCHIVE magic not found")
-	files = archive(nested, magic, magic - 6)  # the nested archive has 6 bytes in front of the magic that are not decoded
-	for name, body in files:
-		if name == filename:
-			return body
-	raise KeyError("%r not in the archive, available: %s" % (filename, sorted(n for n, _unused in files if "channels-" in n and not n.endswith(".headers"))))
+	files = dict(archive(nested, magic, magic - 6))  # the nested archive has 6 bytes in front of the magic that are not decoded
+	for filename in filenames:
+		if filename in files:
+			return files[filename]
+	available = sorted(n for n in files if "channels-" in n and not n.endswith(".headers"))
+	for filename in filenames:
+		matches = [n for n in available if shape(n) == shape(filename)]
+		if len(matches) == 1:
+			print("[SatScanLcn] Sky channel list: %r not in the archive, using %r" % (filename, matches[0]))
+			return files[matches[0]]
+	raise KeyError("%s not in the archive, available: %s" % (", ".join(filenames), available))
 
 
 def channels(body):
@@ -99,7 +110,7 @@ def read(screen):
 	lcns = {}
 	if blob:
 		try:
-			lcns = channels(extract(blob, settings["bouquet_file"]))
+			lcns = channels(extract(blob, settings["bouquet_files"]))
 		except (KeyError, RuntimeError, ValueError) as e:
 			print("[%s] Sky channel list: %s" % (screen.debugName, e))
 	if not lcns:
